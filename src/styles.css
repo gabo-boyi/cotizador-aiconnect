@@ -1,0 +1,151 @@
+@font-face { font-family: Unbounded; src: url(/fonts/unbounded.woff2) format('woff2'); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: 'Hanken Grotesk'; src: url(/fonts/hanken-grotesk.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+
+/* The light of the altiplano by day, and by night. The chat takes the same colours through its own tokens. */
+html {
+  --ink: #10233f;
+  --muted: #51637d;
+  --surface: #ffffff;
+  --line: #dbe4ed;
+  --hover: #eef4f9;
+  --fuchsia: #d01c62;
+  --on-fuchsia: #ffffff;
+  --sky: linear-gradient(#0b51b4, #3f95e4 12%, #c9e3f6 16%, #3f95e4 34%, #dbe8f3);
+  --aic-font: 'Hanken Grotesk', system-ui, sans-serif;
+  --aic-radius: 22px;
+  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  color: var(--ink);
+  background: #dcecf6;
+}
+html[data-aic-theme='light'] {
+  --aic-ink: #10233f; --aic-muted: #51637d; --aic-surface: #ffffff; --aic-border: #dbe4ed; --aic-accent: #d01c62;
+  --aic-accent-ink: #ffffff; --aic-cyan: #1a6fd6; --aic-halo: #e3eefb; --aic-ground: #eef4f9; --aic-focus: #1558b8; color-scheme: light;
+}
+html[data-aic-theme='dark'] {
+  --ink: #edf1fb; --muted: #a5b2d3; --surface: #0f1836; --line: #2a3766; --hover: #1a2650; --fuchsia: #ff5c97; --on-fuchsia: #1b0613;
+  --sky: linear-gradient(#060b24, #4a5aa0 16%, #13225a 30%, #18224a);
+  --aic-ink: #edf1fb; --aic-muted: #a5b2d3; --aic-surface: #0f1836; --aic-border: #2a3766; --aic-accent: #ff5c97;
+  --aic-accent-ink: #1b0613; --aic-cyan: #ffc56b; --aic-halo: #2c2a45; --aic-ground: #1a2650; --aic-focus: #ffc56b;
+  background: #18224a;
+}
+
+body, p, h1, h3, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:where(button, input, a):focus-visible { outline: 3px solid var(--aic-focus); outline-offset: 2px; }
+
+.stage { position: relative; height: 89svh; min-height: 600px; overflow: hidden; background: var(--sky); }
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s; touch-action: pan-y; cursor: grab; }
+.scene:active { cursor: grabbing; }
+.scene[data-ready='true'] { opacity: 1; }
+.flat-sign { position: absolute; inset: 30% 0 auto; text-align: center; color: #fff; font: 800 clamp(30px, 8vw, 84px) Unbounded, sans-serif; letter-spacing: -0.04em; }
+.stage:has(.flat-sign) .picture { display: none; }
+
+.stage header { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 18px 20px 26px; color: #fff; background: linear-gradient(rgb(8 62 148 / 0.8), rgb(8 62 148 / 0.56) 82%, transparent); pointer-events: none; }
+html[data-aic-theme='dark'] .stage header { background: linear-gradient(rgb(5 10 31 / 0.7), transparent); }
+.brand { flex: 1; font: 700 17px Unbounded, sans-serif; letter-spacing: -0.02em; }
+.brand small { display: block; margin-top: 2px; font: 500 14px 'Hanken Grotesk', system-ui, sans-serif; letter-spacing: 0; }
+h1 { width: 100%; font: 700 clamp(24px, 7vw, 38px) / 1.12 Unbounded, sans-serif; letter-spacing: -0.045em; text-wrap: balance; }
+.sky { display: inline-flex; align-items: center; gap: 9px; padding: 8px 15px 8px 10px; border: 0; border-radius: 99px; background: rgb(6 28 78 / 0.42); color: #fff; font-weight: 600; font-size: 15px; pointer-events: auto; }
+html[data-aic-theme='dark'] .sky { background: rgb(150 170 255 / 0.2); }
+.sky:hover, html[data-aic-theme='dark'] .sky:hover { background: rgb(6 28 78 / 0.62); }
+.sky span { width: 18px; height: 18px; border-radius: 50%; background: #ffc14d; transition: box-shadow 0.5s, background 0.5s; }
+.sky[data-night='false'] span { background: transparent; box-shadow: inset -5px -3px 0 1px #fff; }
+
+.dock { container-type: inline-size; position: absolute; left: 12px; right: 12px; bottom: 12px; border-radius: 22px; background: var(--surface); }
+.summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; min-height: 42px; padding: 12px 16px 2px 18px; }
+.summary p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; color: var(--muted); font-size: 15px; line-height: 1.35; }
+.summary strong { color: var(--ink); font: 700 19px Unbounded, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.trouble { color: var(--aic-danger); }
+.actions { display: flex; gap: 6px; margin-left: auto; }
+.actions button { padding: 10px 17px; border: 0; border-radius: 12px; font-weight: 700; white-space: nowrap; }
+.primary { background: var(--fuchsia); color: var(--on-fuchsia); }
+.primary:hover { filter: brightness(1.08); }
+.quiet { background: transparent; color: var(--muted); }
+.quiet:hover { background: var(--hover); color: var(--ink); }
+
+/* Beside the chat of a small window: the total over its note, so the buttons need no row of their own. */
+@container (min-width: 480px) and (max-width: 680px) {
+  .summary { flex-wrap: nowrap; }
+  .summary p { flex-direction: column; gap: 0; font-size: 14px; }
+}
+/* Three buttons need a wide dock. In a narrower one "Deshacer" takes the place of "Vaciar". */
+@container (max-width: 760px) {
+  .actions .quiet { padding-inline: 10px; }
+  .actions .quiet + .quiet { display: none; }
+}
+
+.shelf { display: flex; align-items: center; }
+.shelf ul { display: flex; gap: 4px; flex: 1; min-width: 0; padding: 4px 10px 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
+.shelf ul::-webkit-scrollbar { display: none; }
+.shelf li { flex: none; width: 128px; padding: 4px 6px 8px; border-radius: 16px; text-align: center; scroll-snap-align: center; transition: background 0.2s; }
+.shelf li[data-chosen='true'] { background: var(--hover); }
+.picture { height: 94px; display: grid; place-items: center; }
+.picture img { width: 92px; height: 92px; transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+html[data-aic-theme='dark'] .picture img { filter: drop-shadow(0 0 1px rgb(190 205 255 / 0.75)) brightness(1.08); }
+.shelf li:hover img { transform: translateY(-5px) scale(1.07); }
+.shelf h3 { overflow: hidden; font-size: 14px; font-weight: 700; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
+.shelf li p { margin: 1px 0 6px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.add, .counter { width: 100%; height: 34px; border-radius: 10px; box-sizing: border-box; font-size: 14px; font-weight: 700; }
+.add { border: 1.5px solid var(--line); background: transparent; }
+.add:hover { border-color: var(--ink); }
+.counter { display: flex; background: var(--ink); color: var(--surface); }
+.counter button { width: 34px; border: 0; background: transparent; font-size: 19px; line-height: 1; }
+.counter button:disabled { opacity: 0.35; cursor: default; }
+.counter input { flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; text-align: center; appearance: textfield; }
+.counter input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.slide { display: none; }
+
+.chat { --aic-inline-height: calc(100svh - 24px); padding: 12px; }
+.chat-note { margin-inline-end: 12px; }
+.chat .aic-title, .chat .aic-head-title, .chat .aic-header h2 { font: 700 16px Unbounded, sans-serif; letter-spacing: -0.03em; }
+.chat .aic-intro, .chat .aic-log h3 { font: 700 21px / 1.2 Unbounded, sans-serif; letter-spacing: -0.035em; text-wrap: balance; }
+/* The chat shows the raw arguments of each call beside its name. A buyer has no use for them. */
+.chat .aic-tool-args { display: none; }
+
+/* The approval is a sheet of paper, by day and by night. */
+.chat .aic-approval { gap: 14px; width: 100%; box-sizing: border-box; padding: 20px 20px 28px; border: 0; border-radius: 4px 4px 0 0; background: #fdf3d6; box-shadow: none; color: #10233f; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; }
+.chat .aic-approval-title { font: 700 15px / 1.3 Unbounded, sans-serif; letter-spacing: -0.02em; }
+.chat .aic-approval-action { display: none; }
+.chat .aic-tools:has(.aic-approval), .chat .aic-approval-item { width: 100%; }
+.chat .aic-approval-button { min-height: 44px; padding-inline: 20px; }
+/* While the visitor decides, only "Aprobar" asks for attention. */
+.chat .aic-stop { background: transparent; color: var(--aic-muted); border: 1.5px solid var(--aic-border); }
+.chat .aic-approval-button:not(:first-child) { color: #10233f; }
+/* Once decided, the sheet shrinks to a note. */
+.chat .aic-approval:not(:has(.aic-approval-button)) { padding: 9px 14px; border-radius: 8px; mask: none; }
+.chat .aic-approval:not(:has(.aic-approval-button)) * { color: #4a5468; }
+.paper { display: grid; gap: 12px; font-size: 15px; }
+.paper li, .paper-total { display: flex; justify-content: space-between; gap: 18px; font-variant-numeric: tabular-nums; }
+.paper li { padding: 7px 0; border-bottom: 1px dashed #c9c3ae; }
+.paper li span:last-child { white-space: nowrap; }
+.paper small { color: #b01551; font-size: 13px; font-weight: 700; }
+.paper-total { align-items: baseline; font-size: 16px; }
+.paper-total strong { font: 700 20px Unbounded, sans-serif; letter-spacing: -0.03em; }
+.paper-note { font-size: 14px; }
+.paper-warning { color: #a3250c; }
+
+.ticket { position: relative; display: grid; gap: 4px; margin-top: 10px; padding: 18px 20px; overflow: hidden; border-radius: 6px; background: #fdf3d6; color: #10233f; text-decoration: none; }
+.ticket:hover .ticket-open { color: #b01551; }
+.ticket-number { font: 700 22px Unbounded, sans-serif; letter-spacing: -0.03em; }
+.ticket-open { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.ticket-stamp { position: absolute; top: 50%; right: 16px; padding: 5px 11px; border: 3px solid #d01c62; border-radius: 8px; color: #d01c62; font: 800 14px Unbounded, sans-serif; rotate: -11deg; translate: 0 -50%; animation: stamp 0.45s 0.25s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+@keyframes stamp { from { opacity: 0; scale: 2.4; } }
+
+@media (min-width: 960px) {
+  .stage { height: 100svh; min-height: 620px; }
+  .brand small { display: inline-block; margin: 0 0 0 10px; }
+  /* As large as fits on one line beside the chat. */
+  h1 { font-size: clamp(24px, calc((100vw - 506px) / 17.5), 38px); }
+  .stage header { padding: 24px 472px 24px 34px; }
+  .flat-sign { right: 432px; }
+  .dock { left: 20px; right: 452px; bottom: 20px; }
+  .slide { display: block; flex: none; align-self: stretch; width: 34px; border: 0; background: transparent; color: var(--muted); font-size: 26px; }
+  .slide:hover { color: var(--ink); }
+  .shelf ul { padding-inline: 0; }
+  .chat { position: absolute; top: 0; right: 0; width: 432px; height: 100svh; min-height: 620px; padding: 20px 20px 20px 0; box-sizing: border-box; --aic-inline-height: max(580px, calc(100svh - 40px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+}
